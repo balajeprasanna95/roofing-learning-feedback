@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Roofing Learning Hours — Anonymous Feedback</title>
+<style>
+  :root{
+    --navy:#101d3f; --navy-2:#1a2b57; --orange:#f26a21; --orange-soft:#ff8a4c;
+    --ink:#0d1530; --paper:#f6f7fb; --card:#ffffff; --muted:#6b7590; --muted-2:#9aa3bd;
+    --line:#e4e7f0; --good:#2fa36b; --shadow:0 10px 40px -18px rgba(16,29,63,.35); --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 500px at 15% -10%, rgba(242,106,33,.10), transparent 60%),
+      radial-gradient(1000px 600px at 110% 0%, rgba(26,43,87,.18), transparent 55%),
+      var(--paper);
+    color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased; padding:28px 18px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .masthead{
+    background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);
+    border-radius:20px; padding:30px 30px 26px; color:#fff; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  .masthead::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;
+    background:radial-gradient(circle at center, rgba(242,106,33,.45), transparent 65%);
+  }
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--orange-soft);margin:0 0 12px;
+  }
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(242,106,33,.2)}
+  .masthead h1{margin:0;font-size:27px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+  .masthead p{margin:10px 0 0;color:#c7cfe6;font-size:15px;max-width:52ch}
+  .privacy{
+    display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:13px 15px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  }
+  .privacy svg{flex:0 0 auto;margin-top:1px}
+  .privacy b{color:#fff}
+  .privacy span{color:#cdd5ea;font-size:13.5px;line-height:1.5}
+  form{margin-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;box-shadow:0 1px 2px rgba(16,29,63,.04);
+  }
+  .q-num{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--orange);text-transform:uppercase}
+  .q-title{font-size:16px;font-weight:700;margin:4px 0 3px;color:var(--ink)}
+  .q-sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .req{color:var(--orange)}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .scale.three{grid-template-columns:repeat(3,1fr)}
+  .scale.two{grid-template-columns:repeat(2,1fr)}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt label{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;
+    padding:12px 6px;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;
+    font-size:13px;font-weight:600;color:var(--muted);background:#fbfcfe;transition:all .14s ease;min-height:62px;
+  }
+  .opt label .big{font-size:18px;font-weight:800;color:var(--ink)}
+  .opt label:hover{border-color:var(--orange-soft);background:#fff7f2}
+  .opt input:checked + label{border-color:var(--orange);background:#fff2e9;color:var(--ink);box-shadow:0 0 0 3px rgba(242,106,33,.14)}
+  .opt input:checked + label .big{color:var(--orange)}
+  .opt input:focus-visible + label{outline:2px solid var(--navy);outline-offset:2px}
+  .scale-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--muted-2)}
+  select,textarea{
+    width:100%;font-family:inherit;font-size:15px;color:var(--ink);border:1.5px solid var(--line);
+    border-radius:11px;background:#fbfcfe;padding:12px 13px;transition:border-color .14s, box-shadow .14s;
+  }
+  select:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,106,33,.14);background:#fff}
+  textarea{resize:vertical;min-height:92px;line-height:1.5}
+  .reason{margin-top:14px}
+  .count{text-align:right;font-size:11.5px;color:var(--muted-2);margin-top:5px}
+  .actions{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:6px}
+  button.submit{
+    width:100%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--orange) 0%, #e85d15 100%);
+    color:#fff;font-size:16px;font-weight:800;letter-spacing:.01em;padding:16px;border-radius:13px;
+    box-shadow:0 12px 26px -12px rgba(242,106,33,.7);transition:transform .1s ease, box-shadow .2s ease, opacity .2s;
+  }
+  button.submit:hover{transform:translateY(-1px)}
+  button.submit:active{transform:translateY(0)}
+  button.submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  button.submit:focus-visible{outline:3px solid var(--navy);outline-offset:3px}
+  .foot-note{font-size:12px;color:var(--muted);text-align:center;max-width:46ch}
+  .err{display:none;background:#fdecec;border:1px solid #f3b7b7;color:#8f2020;border-radius:11px;padding:12px 14px;font-size:13.5px;font-weight:600}
+  .err.show{display:block}
+  .done{display:none;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:52px 30px;box-shadow:var(--shadow);margin-top:22px}
+  .done.show{display:block;animation:rise .4s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .done .check{
+    width:66px;height:66px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(135deg,var(--good),#26895a);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -12px rgba(47,163,107,.7);
+  }
+  .done h2{margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ink)}
+  .done p{margin:0 auto;color:var(--muted);max-width:44ch;font-size:15px}
+  footer{text-align:center;margin-top:34px;color:var(--muted-2);font-size:12px}
+  footer b{color:var(--muted)}
+  @media (max-width:540px){
+    .masthead{padding:24px 20px}.masthead h1{font-size:22px}.card{padding:17px 16px}
+    .scale{gap:6px}.opt label{padding:10px 3px;font-size:12px;min-height:58px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <p class="kicker"><span class="dot"></span> Roofing Learning Hours · CX</p>
+    <h1>How was this week's session?</h1>
+    <p>Two minutes of honest feedback helps us make these worth your time. Tell us what landed, what didn't, and what you want next.</p>
+    <div class="privacy">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z" stroke="#ff8a4c" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M9 12l2 2 4-4" stroke="#ff8a4c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>This is fully anonymous.</b> No name, no email, no login — and nothing that could identify you is recorded. We can read the answers, never who sent them.</span>
+    </div>
+  </div>
+
+  <form id="feedbackForm" novalidate>
+
+    <div class="card">
+      <div class="q-num">Session <span class="req">*</span></div>
+      <div class="q-title">Which session is this feedback for?</div>
+      <select id="session" name="session" required>
+        <option value="" disabled selected>Loading sessions…</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 1 <span class="req">*</span></div>
+      <div class="q-title">Will you join Roofing Learning Hours again?</div>
+      <div class="scale two" data-group="rejoin">
+        <div class="opt"><input type="radio" id="rj1" name="rejoin" value="Yes"><label for="rj1">Yes</label></div>
+        <div class="opt"><input type="radio" id="rj2" name="rejoin" value="No"><label for="rj2">No</label></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 2 <span class="req">*</span></div>
+      <div class="q-title">Overall, how valuable was this session?</div>
+      <p class="q-sub">Your gut reaction is fine.</p>
+      <div class="scale" data-group="overall">
+        <div class="opt"><input type="radio" id="ov1" name="overall" value="1"><label for="ov1"><span class="big">1</span></label></div>
+        <div class="opt"><input type="radio" id="ov2" name="overall" value="2"><label for="ov2"><span class="big">2</span></label></div>
+        <div class="opt"><input type="radio" id="ov3" name="overall" value="3"><label for="ov3"><span class="big">3</span></label></div>
+        <div class="opt"><input type="radio" id="ov4" name="overall" value="4"><label for="ov4"><span class="big">4</span></label></div>
+        <div class="opt"><input type="radio" id="ov5" name="overall" value="5"><label for="ov5"><span class="big">5</span></label></div>
+      </div>
+      <div class="scale-ends"><span>Not useful</span><span>Extremely useful</span></div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 3 <span class="req">*</span></div>
+      <div class="q-title">How relevant was the content to your work?</div>
+      <div class="scale" data-group="relevance">
+        <div class="opt"><input type="radio" id="rel1" name="relevance" value="1"><label for="rel1"><span class="big">1</span></label></div>
+        <div class="opt"><input type="radio" id="rel2" name="relevance" value="2"><label for="rel2"><span class="big">2</span></label></div>
+        <div class="opt"><input type="radio" id="rel3" name="relevance" value="3"><label for="rel3"><span class="big">3</span></label></div>
+        <div class="opt"><input type="radio" id="rel4" name="relevance" value="4"><label for="rel4"><span class="big">4</span></label></div>
+        <div class="opt"><input type="radio" id="rel5" name="relevance" value="5"><label for="rel5"><span class="big">5</span></label></div>
+      </div>
+      <div class="scale-ends"><span>Not relevant</span><span>Highly relevant</span></div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 4 <span class="req">*</span></div>
+      <div class="q-title">How clear were the explanations and demo?</div>
+      <div class="scale" data-group="clarity">
+        <div class="opt"><input type="radio" id="cl1" name="clarity" value="1"><label for="cl1"><span class="big">1</span></label></div>
+        <div class="opt"><input type="radio" id="cl2" name="clarity" value="2"><label for="cl2"><span class="big">2</span></label></div>
+        <div class="opt"><input type="radio" id="cl3" name="clarity" value="3"><label for="cl3"><span class="big">3</span></label></div>
+        <div class="opt"><input type="radio" id="cl4" name="clarity" value="4"><label for="cl4"><span class="big">4</span></label></div>
+        <div class="opt"><input type="radio" id="cl5" name="clarity" value="5"><label for="cl5"><span class="big">5</span></label></div>
+      </div>
+      <div class="scale-ends"><span>Confusing</span><span>Crystal clear</span></div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 5 <span class="req">*</span></div>
+      <div class="q-title">Was this too technical to follow the concept?</div>
+      <div class="scale two" data-group="too_technical">
+        <div class="opt"><input type="radio" id="tt1" name="too_technical" value="Yes"><label for="tt1">Yes</label></div>
+        <div class="opt"><input type="radio" id="tt2" name="too_technical" value="No"><label for="tt2">No</label></div>
+      </div>
+      <div class="reason">
+        <textarea id="too_technical_reason" name="too_technical_reason" maxlength="1000" required placeholder="Tell us why — which parts were hard to follow, or what made it click."></textarea>
+        <div class="count"><span data-count-for="too_technical_reason">0</span>/1000</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 6 <span class="req">*</span></div>
+      <div class="q-title">Did you learn something you can actually apply?</div>
+      <div class="scale three" data-group="applicable">
+        <div class="opt"><input type="radio" id="ap1" name="applicable" value="Yes"><label for="ap1">Yes</label></div>
+        <div class="opt"><input type="radio" id="ap2" name="applicable" value="Somewhat"><label for="ap2">Somewhat</label></div>
+        <div class="opt"><input type="radio" id="ap3" name="applicable" value="Not really"><label for="ap3">Not really</label></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 7 <span class="req">*</span></div>
+      <div class="q-title">What was the most useful part?</div>
+      <textarea id="useful" name="useful" maxlength="1000" required placeholder="A concept, a demo moment, an answer to a question…"></textarea>
+      <div class="count"><span data-count-for="useful">0</span>/1000</div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 8 <span class="req">*</span></div>
+      <div class="q-title">What would make these sessions better?</div>
+      <p class="q-sub">Format, length, structure, prep, anything.</p>
+      <textarea id="improve" name="improve" maxlength="1000" required placeholder="Be honest — this is where the real value is."></textarea>
+      <div class="count"><span data-count-for="improve">0</span>/1000</div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 9 <span class="req">*</span></div>
+      <div class="q-title">What topics should we cover next?</div>
+      <p class="q-sub">Workflows, accounts, features, gaps you keep hitting.</p>
+      <textarea id="topics" name="topics" maxlength="1000" required placeholder="e.g. Insurance flow, CPQ formulas, QuickBooks integration…"></textarea>
+      <div class="count"><span data-count-for="topics">0</span>/1000</div>
+    </div>
+
+    <div class="card">
+      <div class="q-num">Question 10 <span class="req">*</span></div>
+      <div class="q-title">Anything else?</div>
+      <textarea id="other" name="other" maxlength="1000" required placeholder="Open floor."></textarea>
+      <div class="count"><span data-count-for="other">0</span>/1000</div>
+    </div>
+
+    <div class="err" id="errBox"></div>
+
+    <div class="actions">
+      <button type="submit" class="submit" id="submitBtn">Submit anonymously</button>
+      <p class="foot-note">You can only see your own submission being sent — no one, including you, can read others' responses from this page.</p>
+    </div>
+  </form>
+
+  <div class="done" id="doneScreen">
+    <div class="check">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M5 13l4 4 10-10" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>Thanks — that's in.</h2>
+    <p>Your feedback was submitted anonymously. It genuinely shapes what we run next. See you at the next Learning Hour.</p>
+  </div>
+
+  <footer>
+    Roofing Learning Hours · CX &nbsp;·&nbsp; <b>Anonymous feedback</b> — responses are insert-only and carry no identity.
+  </footer>
+</div>
+
+<script>
+  /* ============================================================
+     CONFIG
+     ------------------------------------------------------------
+     1) SUPABASE_URL / SUPABASE_ANON_KEY  — where responses are stored.
+        The anon key is meant to be public; RLS restricts it to INSERT.
+     2) FATHOM_SESSIONS_ENDPOINT — optional. If you deploy the
+        "fathom-sessions" Supabase Edge Function, put its URL here and
+        the dropdown auto-fills from Fathom. Leave blank to use the
+        built-in date-based fallback (auto-generates each Wednesday).
+     ============================================================ */
+  const SUPABASE_URL = "https://sdbnmkbivozqdbtjahzd.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_3SxkH14uOQGdR_ptF9wl2g_NTCp3VBY";
+  const TABLE = "roofing_learning_feedback";
+  const FATHOM_SESSIONS_ENDPOINT = ""; // blank = date-based Wednesday dropdown
+  /* ============================================================ */
+
+  const form = document.getElementById("feedbackForm");
+  const btn = document.getElementById("submitBtn");
+  const errBox = document.getElementById("errBox");
+  const doneScreen = document.getElementById("doneScreen");
+  const sessionSelect = document.getElementById("session");
+
+  /* ---------- Session dropdown ---------- */
+  function fmtDate(d){
+    return d.toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric", year:"numeric" });
+  }
+  function fallbackSessions(){
+    // Start at THIS week's Wednesday and roll forward each week.
+    // No previous weeks are listed.
+    const out = [];
+    const today = new Date();
+    const day = today.getDay();                     // 0 Sun … 3 Wed … 6 Sat
+    const thisWed = new Date(today);
+    thisWed.setDate(today.getDate() + (3 - day));    // Wednesday of the current week
+    const WEEKS_AHEAD = 12;                          // this week + the next 11 Wednesdays
+    for (let i = 0; i < WEEKS_AHEAD; i++){
+      const d = new Date(thisWed); d.setDate(thisWed.getDate() + i*7);
+      const label = "Roofing Learning Hours — " + fmtDate(d);
+      out.push({ label, value: d.toISOString().slice(0,10) + " — Roofing Learning Hours" });
+    }
+    return out;                                      // first item (this week) is auto-selected
+  }
+  function populateSessions(list){
+    sessionSelect.innerHTML = "";
+    const ph = document.createElement("option");
+    ph.value = ""; ph.disabled = true; ph.selected = true; ph.textContent = "Select a session…";
+    sessionSelect.appendChild(ph);
+    list.forEach(s => {
+      const o = document.createElement("option");
+      o.value = s.value; o.textContent = s.label;
+      sessionSelect.appendChild(o);
+    });
+    const other = document.createElement("option");
+    other.value = "Other / not listed"; other.textContent = "Other / not listed";
+    sessionSelect.appendChild(other);
+    if (list.length){ sessionSelect.value = list[0].value; }
+  }
+  async function loadSessions(){
+    if (FATHOM_SESSIONS_ENDPOINT){
+      try{
+        const r = await fetch(FATHOM_SESSIONS_ENDPOINT, { headers: { "Accept":"application/json" }});
+        if (r.ok){
+          const data = await r.json();
+          if (Array.isArray(data) && data.length){ populateSessions(data); return; }
+        }
+      }catch(_){ /* fall through to date-based fallback */ }
+    }
+    populateSessions(fallbackSessions());
+  }
+  loadSessions();
+
+  /* ---------- Character counters ---------- */
+  document.querySelectorAll("textarea").forEach(t => {
+    const c = document.querySelector('[data-count-for="' + t.id + '"]');
+    if (c) t.addEventListener("input", () => c.textContent = t.value.length);
+  });
+
+  function showError(msg){
+    errBox.textContent = msg; errBox.classList.add("show");
+    errBox.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+
+  /* ---------- Submit ---------- */
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.classList.remove("show");
+
+    const requiredRadios = ["rejoin","overall","relevance","clarity","too_technical","applicable"];
+    if (!sessionSelect.value){ showError("Please choose which session this feedback is for."); return; }
+    for (const name of requiredRadios){
+      if (!form.elements[name].value){ showError("Please answer every question before submitting."); return; }
+    }
+    const requiredText = ["too_technical_reason","useful","improve","topics","other"];
+    for (const id of requiredText){
+      if (!form.elements[id].value.trim()){
+        showError("Please fill in every question, including the written ones. If a box doesn't apply, a short note like \"n/a\" is fine.");
+        form.elements[id].focus();
+        return;
+      }
+    }
+
+    const payload = {
+      session:                 sessionSelect.value,
+      q1_will_join_again:      form.elements["rejoin"].value,
+      q2_overall_value:        parseInt(form.elements["overall"].value, 10),
+      q3_relevance:            parseInt(form.elements["relevance"].value, 10),
+      q4_clarity:              parseInt(form.elements["clarity"].value, 10),
+      q5_too_technical:        form.elements["too_technical"].value,
+      q5_too_technical_reason: form.elements["too_technical_reason"].value.trim(),
+      q6_learned_applicable:   form.elements["applicable"].value,
+      q7_most_useful:          form.elements["useful"].value.trim(),
+      q8_improvements:         form.elements["improve"].value.trim(),
+      q9_topic_suggestions:    form.elements["topics"].value.trim(),
+      q10_anything_else:       form.elements["other"].value.trim()
+    };
+
+    btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/" + TABLE, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok){
+        let detail = ""; try { detail = (await res.json()).message || ""; } catch(_){}
+        throw new Error(detail || ("Request failed (" + res.status + ")"));
+      }
+      form.style.display = "none";
+      doneScreen.classList.add("show");
+      doneScreen.scrollIntoView({behavior:"smooth", block:"start"});
+    } catch (err){
+      btn.disabled = false; btn.textContent = "Submit anonymously";
+      showError("Something went wrong sending your feedback. Please try again in a moment. (" + err.message + ")");
+    }
+  });
+</script>
+</body>
+</html>
